@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pezhvak Scraper</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Minimal Top Header -->
+    <header class="top-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="2" width="24" height="24" rx="7" fill="#242053"/>
+              <path d="M8.5 18.5V9.5H14.2C16.2 9.5 17.5 10.6 17.5 12.4C17.5 14.2 16.2 15.3 14.2 15.3H11.2" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M16.5 18.5L19.5 15.5" stroke="#605FDE" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="19.5" cy="10.5" r="1.5" fill="#605FDE"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">Pezhvak Scraper</span>
+            <span class="version-pill">v1.0</span>
+          </div>
+        </div>
+
+        <nav class="segmented-nav" role="tablist" aria-label="Workspace sections">
+          <button
+            type="button"
+            class="seg-btn is-active"
+            id="tab-btn-unpack"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-unpack"
+            data-tab="unpack"
+          >
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+              <line x1="12" y1="22.08" x2="12" y2="12"/>
+            </svg>
+            <span>Unpack</span>
+          </button>
+          <button
+            type="button"
+            class="seg-btn"
+            id="tab-btn-projects"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-projects"
+            data-tab="projects"
+          >
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+            <span>Projects</span>
+            <span class="seg-count" id="projects-count-badge">0</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="main-workspace">
+      <!-- TAB 1: UNPACK -->
+      <section class="tab-panel is-active" id="panel-unpack" role="tabpanel" aria-labelledby="tab-btn-unpack">
+        <!-- Native Wails Drag & Drop Zone -->
+        <div
+          id="dropzone"
+          class="dropzone"
+          role="button"
+          tabindex="0"
+          aria-label="Drop SingleFile HTML exports here or click to select files"
+          style="--wails-drop-target: drop"
+        >
+          <div class="dropzone-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="12" y1="18" x2="12" y2="12"/>
+              <polyline points="9 15 12 12 15 15"/>
+            </svg>
+          </div>
+          <div class="dropzone-copy">
+            <h1 class="dropzone-title">Drop SingleFile <span class="mono-inline">.html</span> exports here</h1>
+            <p class="dropzone-subtitle">Supports 150MB+ exports · SHA-256 deduplication across pages · Preserves UTF-8 &amp; RTL</p>
+          </div>
+          <button type="button" class="btn btn-secondary" id="btn-browse-files">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span>Select HTML Files</span>
+          </button>
+        </div>
+
+        <!-- File Queue Card -->
+        <div class="surface-card is-hidden" id="queue-card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 class="card-title">Queued Pages</h2>
+              <span class="meta-pill mono" id="queue-meta-pill">0 files</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-add-more">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19"/>
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                <span>Add More</span>
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm text-muted" id="btn-clear-queue">Clear</button>
+            </div>
+          </div>
+
+          <div class="queue-list" id="queue-list"></div>
+        </div>
+
+        <!-- Project Configuration & Build Controls Card -->
+        <div class="surface-card" id="config-card">
+          <div class="form-grid">
+            <div class="field">
+              <label class="field-label" for="input-project-name">Project Name</label>
+              <input
+                type="text"
+                id="input-project-name"
+                class="text-input"
+                dir="auto"
+                placeholder="e.g. digikala-landing"
+                autocomplete="off"
+              >
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="input-output-dir">Output Folder</label>
+              <div class="folder-picker-row">
+                <input
+                  type="text"
+                  id="input-output-dir"
+                  class="text-input mono"
+                  placeholder="Portable ./projects folder"
+                  readonly
+                >
+                <button type="button" class="btn btn-secondary" id="btn-select-folder">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                  </svg>
+                  <span>Browse</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Collapsible Build Options Drawer (closed by default) -->
+          <div class="options-drawer" id="options-drawer">
+            <button
+              type="button"
+              class="drawer-toggle"
+              id="btn-toggle-options"
+              aria-expanded="false"
+              aria-controls="options-body"
+            >
+              <div class="drawer-toggle-left">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="4" y1="21" x2="4" y2="14"/>
+                  <line x1="4" y1="10" x2="4" y2="3"/>
+                  <line x1="12" y1="21" x2="12" y2="12"/>
+                  <line x1="12" y1="8" x2="12" y2="3"/>
+                  <line x1="20" y1="21" x2="20" y2="16"/>
+                  <line x1="20" y1="12" x2="20" y2="3"/>
+                  <line x1="1" y1="14" x2="7" y2="14"/>
+                  <line x1="9" y1="8" x2="15" y2="8"/>
+                  <line x1="17" y1="16" x2="23" y2="16"/>
+                </svg>
+                <span>Build Options</span>
+                <span class="drawer-summary" id="options-summary">Pretty HTML/CSS · Static · Skip Media</span>
+              </div>
+              <svg class="icon chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+
+            <div class="drawer-body is-hidden" id="options-body">
+              <div class="options-grid">
+                <label class="toggle-item">
+                  <div class="toggle-copy">
+                    <span class="toggle-title">Format HTML &amp; CSS</span>
+                    <span class="toggle-desc">2-space indentation; preserves &lt;pre&gt;, &lt;code&gt;, RTL</span>
+                  </div>
+                  <input type="checkbox" class="switch-input" id="opt-format" checked>
+                </label>
+
+                <label class="toggle-item">
+                  <div class="toggle-copy">
+                    <span class="toggle-title">Group @font-face into fonts.css</span>
+                    <span class="toggle-desc">Extract inline &lt;style&gt; blocks &amp; unify font rules</span>
+                  </div>
+                  <input type="checkbox" class="switch-input" id="opt-extract-css" checked>
+                </label>
+
+                <label class="toggle-item">
+                  <div class="toggle-copy">
+                    <span class="toggle-title">Skip Video &amp; Audio Blobs</span>
+                    <span class="toggle-desc">Omit embedded data:video/* and data:audio/*</span>
+                  </div>
+                  <input type="checkbox" class="switch-input" id="opt-skip-media" checked>
+                </label>
+
+                <label class="toggle-item">
+                  <div class="toggle-copy">
+                    <span class="toggle-title">Clean SingleFile Comments &amp; CSP</span>
+                    <span class="toggle-desc">Remove &lt;base&gt;, CSP meta, integrity &amp; metadata</span>
+                  </div>
+                  <input type="checkbox" class="switch-input" id="opt-cleanup-html" checked>
+                </label>
+
+                <label class="toggle-item">
+                  <div class="toggle-copy">
+                    <span class="toggle-title">SHA-256 Deduplication</span>
+                    <span class="toggle-desc">Share identical fonts, logos &amp; CSS across pages</span>
+                  </div>
+                  <input type="checkbox" class="switch-input" id="opt-dedup" checked>
+                </label>
+
+                <div class="option-control-item">
+                  <div class="toggle-copy">
+                    <span class="toggle-title">Max Asset Size (MB)</span>
+                    <span class="toggle-desc">Skip single blobs over limit (0 = unlimited)</span>
+                  </div>
+                  <input
+                    type="number"
+                    id="opt-max-size"
+                    class="number-input mono"
+                    min="0"
+                    max="500"
+                    step="1"
+                    value="25"
+                  >
+                </div>
+              </div>
+
+              <div class="script-mode-row">
+                <div class="toggle-copy">
+                  <span class="toggle-title">Script Handling</span>
+                  <span class="toggle-desc">Always preserves application/ld+json structured data</span>
+                </div>
+                <div class="mini-segmented" role="radiogroup" aria-label="Script handling mode">
+                  <button type="button" class="mini-seg-btn is-active" data-script-mode="static" id="script-mode-static">Pure Static</button>
+                  <button type="button" class="mini-seg-btn" data-script-mode="extract" id="script-mode-extract">Extract JS</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Build Footer -->
+          <div class="build-footer">
+            <div class="dest-preview">
+              <span class="dest-label">Target:</span>
+              <span class="dest-path mono" id="target-path-preview">—</span>
+            </div>
+            <div class="build-cta-group">
+              <button type="button" class="btn btn-secondary is-hidden" id="btn-cancel-build">Cancel</button>
+              <button type="button" class="btn btn-primary" id="btn-build" disabled>
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="5 3 19 12 5 21 5 3"/>
+                </svg>
+                <span>Build Project</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Progress Card -->
+        <div class="surface-card is-hidden" id="progress-card" aria-live="polite">
+          <div class="progress-header">
+            <div class="progress-stage-wrap">
+              <span class="stage-pill" id="progress-stage-pill">Initializing</span>
+              <span class="progress-message" id="progress-message">Preparing pipeline...</span>
+            </div>
+            <span class="progress-percent mono" id="progress-percent">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+          </div>
+          <div class="progress-footer">
+            <span class="mono" id="progress-page-info">—</span>
+            <span class="mono" id="progress-assets-info">0 assets</span>
+          </div>
+        </div>
+
+        <!-- Error Banner -->
+        <div class="error-banner is-hidden" id="build-error-banner" role="alert">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <div class="error-copy">
+            <strong class="error-title">Build failed</strong>
+            <p class="error-text" id="build-error-text"></p>
+          </div>
+        </div>
+
+        <!-- Build Result Card -->
+        <div class="surface-card is-hidden" id="result-card">
+          <div class="result-header">
+            <div class="result-status">
+              <span class="status-dot status-sage" aria-hidden="true"></span>
+              <div>
+                <h2 class="result-title" id="result-project-name">Project Ready</h2>
+                <p class="result-path mono" id="result-output-path"></p>
+              </div>
+            </div>
+            <span class="duration-pill mono" id="result-duration">0.00s</span>
+          </div>
+
+          <!-- Editorial Stat Pills -->
+          <div class="stats-grid" id="result-stats-grid">
+            <div class="stat-pill stat-pill-wide">
+              <span class="stat-label">Payload Reduction</span>
+              <div class="stat-value-row">
+                <span class="stat-value mono" id="stat-size-flow">0 MB → 0 MB</span>
+                <span class="badge badge-sage mono" id="stat-saved-pct">0%</span>
+              </div>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">Fonts</span>
+              <span class="stat-value mono" id="stat-fonts">0</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">Images</span>
+              <span class="stat-value mono" id="stat-images">0</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">Icons</span>
+              <span class="stat-value mono" id="stat-icons">0</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">CSS</span>
+              <span class="stat-value mono" id="stat-css">0</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">Deduplicated</span>
+              <span class="stat-value mono" id="stat-dedup">0</span>
+            </div>
+          </div>
+
+          <!-- 4 Quick Action Buttons -->
+          <div class="quick-actions-row">
+            <button type="button" class="btn btn-primary" id="btn-result-preview">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="2" y1="12" x2="22" y2="12"/>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+              </svg>
+              <span>Local Preview</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-result-folder">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+              </svg>
+              <span>Open Folder</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-result-index">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                <polyline points="15 3 21 3 21 9"/>
+                <line x1="10" y1="14" x2="21" y2="3"/>
+              </svg>
+              <span>Open index.html</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-result-vscode">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="16 18 22 12 16 6"/>
+                <polyline points="8 6 2 12 8 18"/>
+              </svg>
+              <span>Open in VS Code</span>
+            </button>
+          </div>
+
+          <!-- Collapsible Skipped Assets / Warnings Log -->
+          <div class="skipped-drawer is-hidden" id="skipped-drawer">
+            <button
+              type="button"
+              class="drawer-toggle"
+              id="btn-toggle-skipped"
+              aria-expanded="false"
+              aria-controls="skipped-body"
+            >
+              <div class="drawer-toggle-left">
+                <svg class="icon text-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                  <line x1="12" y1="9" x2="12" y2="13"/>
+                  <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+                <span>Skipped Assets &amp; Warnings</span>
+                <span class="badge badge-amber mono" id="skipped-count-badge">0</span>
+              </div>
+              <svg class="icon chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+            <div class="skipped-body is-hidden" id="skipped-body">
+              <div class="skipped-list" id="skipped-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PROJECTS -->
+      <section class="tab-panel" id="panel-projects" role="tabpanel" aria-labelledby="tab-btn-projects">
+        <div class="projects-toolbar">
+          <div class="projects-heading">
+            <h1 class="page-heading">Projects</h1>
+            <p class="page-subheading">History stored portably in <span class="mono-inline">projects.json</span></p>
+          </div>
+          <div class="projects-controls">
+            <div class="search-wrap">
+              <svg class="icon search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input
+                type="search"
+                id="input-project-search"
+                class="search-input"
+                placeholder="Filter projects..."
+                autocomplete="off"
+              >
+            </div>
+            <button type="button" class="btn btn-secondary btn-icon-only" id="btn-refresh-projects" title="Refresh projects" aria-label="Refresh projects">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"/>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="projects-grid" id="projects-grid"></div>
+
+        <div class="empty-state is-hidden" id="projects-empty">
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+            </svg>
+          </div>
+          <h2 class="empty-title">No unpacked projects yet</h2>
+          <p class="empty-desc">Drop SingleFile HTML exports in the Unpack workspace to create your first clean frontend project.</p>
+          <button type="button" class="btn btn-primary" id="btn-go-unpack">Go to Unpack</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Minimal Toast Container -->
+  <div class="toast-host" id="toast-host" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

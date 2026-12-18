@@ -1,0 +1,22 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "Pezhvak Scraper",
+  "outputfilename": "PezhvakScraper",
+  "frontend:dir": "frontend",
+  "frontend:install": "",
+  "frontend:build": "",
+  "frontend:dev:watcher": "",
+  "frontend:dev:serverUrl": "",
+  "wailsjsdir": "./frontend",
+  "version": "2",
+  "author": {
+    "name": "Pezhvak"
+  },
+  "info": {
+    "companyName": "Pezhvak",
+    "productName": "Pezhvak Scraper",
+    "productVersion": "1.0.0",
+    "copyright": "Copyright (c) 2025 Pezhvak",
+    "comments": "Portable Windows SingleFile HTML Unpacker"
+  }
+}
